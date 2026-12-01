@@ -3,7 +3,6 @@ docker build -t pylucene .
 docker run -it --rm -v "${PWD}:/work" pylucene bash
 python indexer.py --joined data/joined_drivers.jsonl --out data/index
 python pylucene_indexer.py --joined data/joined_drivers.jsonl --out data/index_lucene
-python compare.py
 
 
 AND (všetky slová musia byť v dokumente, v ľubovoľných poliach):

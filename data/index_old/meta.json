@@ -1,0 +1,16 @@
+{
+  "N": 23415,
+  "field_weights": {
+    "name": 5.0,
+    "full_name": 1.0,
+    "nationality": 3.0,
+    "teams": 2.0,
+    "series": 2.0,
+    "seasons": 2.0,
+    "tagline": 2.0,
+    "last_race": 1.0,
+    "bio": 1.0,
+    "gender": 2.0
+  },
+  "stopwords": true
+}

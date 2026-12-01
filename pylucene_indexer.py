@@ -19,11 +19,20 @@ from org.apache.lucene.analysis.standard import StandardAnalyzer
 from org.apache.lucene.document import Document, Field, StoredField, StringField, TextField
 from org.apache.lucene.index import IndexWriter, IndexWriterConfig
 from org.apache.lucene.store import FSDirectory
+from org.apache.lucene.document import IntPoint
 
 from indexer import fields_of, meta_of, read_jsonl
 
 STORED = ("record_id", "source", "name", "nationality", "born_date", "url")
+EXTRA_FIELDS = ("fastest_laps", "championships", "top_tens")
 
+
+def numeric_fields(rec):
+    """Existing numeric columns of the joined record: s__<series>__<stat> + the wiki totals."""
+    ok = lambda v: isinstance(v, int) and not isinstance(v, bool)
+    out = {k: v for k, v in rec.items() if k.startswith("s__") and ok(v)}
+    out.update({k: rec[k] for k in EXTRA_FIELDS if ok(rec.get(k))})
+    return out
 
 def fold(s):
     """Strip diacritics (case is kept: AND / OR in a query must stay uppercase)."""
@@ -54,6 +63,8 @@ def main():
                 doc.add(TextField(field, fold(txt), Field.Store.NO))
         if meta["born_date"]:
             doc.add(StringField("born_year", meta["born_date"][:4], Field.Store.NO))
+        for k, v in numeric_fields(rec).items():
+            doc.add(IntPoint(k, v))
         writer.addDocument(doc)
         n += 1
     writer.close()
